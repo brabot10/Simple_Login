@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISP Dashboard - Cliente Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-blue-600 text-xl font-bold">NetSpeed ISP</span>
+                </div>
+                <div class="flex items-center">
+                    <button onclick="window.location.href='login.html'" class="text-gray-600 hover:text-red-500 font-medium">Cerrar Sesión</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Panel de Control de Red</h1>
+            <p class="text-gray-500">Estado del servicio y métricas de consumo.</p>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <!-- Card 1 -->
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <dt class="text-sm font-medium text-gray-500 truncate">Velocidad de Bajada</dt>
+                    <dd class="mt-1 text-3xl font-semibold text-gray-900">245 <span class="text-sm text-gray-500">Mbps</span></dd>
+                    <div class="text-xs text-green-600 mt-2 flex items-center">
+                        <span>▲ 5% vs ayer</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <dt class="text-sm font-medium text-gray-500 truncate">Velocidad de Subida</dt>
+                    <dd class="mt-1 text-3xl font-semibold text-gray-900">110 <span class="text-sm text-gray-500">Mbps</span></dd>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <dt class="text-sm font-medium text-gray-500 truncate">Latencia (Ping)</dt>
+                    <dd class="mt-1 text-3xl font-semibold text-gray-900">14 <span class="text-sm text-gray-500">ms</span></dd>
+                </div>
+            </div>
+            <!-- Card 4 -->
+            <div class="bg-white overflow-hidden shadow rounded-lg border-l-4 border-blue-500">
+                <div class="px-4 py-5 sm:p-6">
+                    <dt class="text-sm font-medium text-gray-500 truncate">Datos Consumidos (Este Mes)</dt>
+                    <dd class="mt-1 text-3xl font-semibold text-gray-900">850 <span class="text-sm text-gray-500">GB / 1TB</span></dd>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mt-3">
+                        <div class="bg-blue-600 h-2.5 rounded-full" style="width: 85%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Chart Line -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Tráfico en Tiempo Real (Mbps)</h3>
+                <div class="relative h-64 w-full">
+                    <canvas id="trafficChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart Doughnut -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Consumo por Categoría</h3>
+                <div class="relative h-64 w-full flex justify-center">
+                    <canvas id="usageChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Configuración del Gráfico de Línea (Tráfico) ---
+        const ctxTraffic = document.getElementById('trafficChart').getContext('2d');
+        const trafficChart = new Chart(ctxTraffic, {
+            type: 'line',
+            data: {
+                labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', '10:30'],
+                datasets: [{
+                    label: 'Download',
+                    data: [120, 190, 300, 250, 200, 450, 240],
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Upload',
+                    data: [50, 60, 80, 70, 90, 120, 60],
+                    borderColor: 'rgb(16, 185, 129)',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // --- Configuración del Gráfico Doughnut (Categorías) ---
+        const ctxUsage = document.getElementById('usageChart').getContext('2d');
+        const usageChart = new Chart(ctxUsage, {
+            type: 'doughnut',
+            data: {
+                labels: ['Streaming (Netflix/YouTube)', 'Juegos Online', 'Navegación Web', 'Descargas P2P'],
+                datasets: [{
+                    data: [45, 25, 15, 15],
+                    backgroundColor: [
+                        'rgb(239, 68, 68)',  // Rojo
+                        'rgb(245, 158, 11)', // Amarillo
+                        'rgb(59, 130, 246)', // Azul
+                        'rgb(107, 114, 128)' // Gris
+                    ],
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+            }
+        });
+    </script>
+</body>
+</html>
